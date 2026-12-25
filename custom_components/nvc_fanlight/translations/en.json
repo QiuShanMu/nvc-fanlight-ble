@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NVC Fanlight",
+        "description": "Add the NVC JJ-NVC 13K-5LED fan light controller (single instance)."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Only a single instance of NVC Fanlight is allowed."
+    }
+  },
+  "services": {
+    "press": {
+      "name": "Press remote key",
+      "description": "Send one or more frames for a fan-light remote key (rolling counter advances automatically).",
+      "fields": {
+        "action": {
+          "name": "Action",
+          "description": "Remote key action."
+        },
+        "presses": {
+          "name": "Presses",
+          "description": "Number of short presses (paired keys send two frames per press)."
+        },
+        "long": {
+          "name": "Long press",
+          "description": "Long press. Only brightness_plus, color_temp_plus and fan_speed_plus are supported; all others are rejected."
+        },
+        "long_repeat": {
+          "name": "Long-press repeats",
+          "description": "Repeat frame count for supported long presses."
+        },
+        "value": {
+          "name": "Value",
+          "description": "light_toggle: on/off; fan_toggle: on/off or 0x00/0x05; mode: cold/mid/warm or 0x00/0x01/0x02; timer: 1h/2h/4h/8h/cancel."
+        }
+      }
+    },
+    "sync": {
+      "name": "Sync counter and state",
+      "description": "Manually set the rolling counter (0-255) and optional light/fan state, then persist.",
+      "fields": {
+        "counter": {
+          "name": "Counter",
+          "description": "Last consumed/observed b3 counter byte (0-255)."
+        },
+        "light_on": {
+          "name": "Light on",
+          "description": "Optional light state to record."
+        },
+        "fan_on": {
+          "name": "Fan on",
+          "description": "Optional fan state to record."
+        }
+      }
+    }
+  }
+}

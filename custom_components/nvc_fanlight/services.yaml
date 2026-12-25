@@ -1,0 +1,76 @@
+press:
+  name: Press remote key
+  description: Send one or more frames for a fan-light remote key (rolling counter advances automatically).
+  fields:
+    action:
+      name: Action
+      description: Remote key action.
+      required: true
+      selector:
+        select:
+          options:
+            - light_toggle
+            - brightness_plus
+            - brightness_minus
+            - color_temp_plus
+            - color_temp_minus
+            - mode
+            - fan_toggle
+            - fan_speed_plus
+            - fan_speed_minus
+            - natural_wind
+            - reverse
+            - timer
+            - wifi_pair
+    presses:
+      name: Presses
+      description: Number of short presses (paired keys send two frames per press).
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 20
+          mode: box
+    long:
+      name: Long press
+      description: Long press. Only brightness_plus, color_temp_plus and fan_speed_plus are supported; all others are rejected.
+      default: false
+      selector:
+        boolean:
+    long_repeat:
+      name: Long-press repeats
+      description: Repeat frame count for supported long presses.
+      selector:
+        number:
+          min: 1
+          max: 20
+          mode: box
+    value:
+      name: Value
+      description: "light_toggle: on/off; fan_toggle: on/off or 0x00/0x05; mode: cold/mid/warm or 0x00/0x01/0x02; timer: 1h/2h/4h/8h/cancel."
+      selector:
+        text:
+
+sync:
+  name: Sync counter and state
+  description: Manually set the rolling counter (0-255) and optional light/fan state, then persist.
+  fields:
+    counter:
+      name: Counter
+      description: Last consumed/observed b3 counter byte (0-255).
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    light_on:
+      name: Light on
+      description: Optional light state to record.
+      selector:
+        boolean:
+    fan_on:
+      name: Fan on
+      description: Optional fan state to record.
+      selector:
+        boolean:

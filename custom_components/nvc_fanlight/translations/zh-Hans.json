@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "雷士风扇灯",
+        "description": "添加 NVC 雷士 JJ-NVC 13K-5LED 风扇灯控制器（单实例）。"
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "雷士风扇灯集成只允许添加一个实例。"
+    }
+  },
+  "services": {
+    "press": {
+      "name": "按键",
+      "description": "发送一次或多次遥控按键帧（滚动计数自动推进）。",
+      "fields": {
+        "action": {
+          "name": "按键动作",
+          "description": "遥控按键动作名。"
+        },
+        "presses": {
+          "name": "连按次数",
+          "description": "短按次数（成对帧按键每次发两帧）。"
+        },
+        "long": {
+          "name": "长按",
+          "description": "长按。仅支持亮度+、色温+、风速+；其它未测长按会被拒绝。"
+        },
+        "long_repeat": {
+          "name": "长按重复帧数",
+          "description": "已支持长按动作的重复帧数量。"
+        },
+        "value": {
+          "name": "参数值",
+          "description": "light_toggle: on/off；fan_toggle: on/off 或 0x00/0x05；mode: cold/mid/warm 或 0x00/0x01/0x02；timer: 1h/2h/4h/8h/cancel。"
+        }
+      }
+    },
+    "sync": {
+      "name": "同步计数与状态",
+      "description": "手动设置滚动计数（0-255）以及可选的灯/风扇状态并持久化。",
+      "fields": {
+        "counter": {
+          "name": "计数",
+          "description": "最近已使用/观测到的 b3 计数字节（0-255）。"
+        },
+        "light_on": {
+          "name": "灯光开",
+          "description": "可选：记录的灯光状态。"
+        },
+        "fan_on": {
+          "name": "风扇开",
+          "description": "可选：记录的风扇状态。"
+        }
+      }
+    }
+  }
+}

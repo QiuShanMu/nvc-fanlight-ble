@@ -1,0 +1,1494 @@
+{
+  "meta": {
+    "device": "NVC JJ-NVC 13K-5LED remote (13-key BLE fan light)",
+    "service_data_uuid": "0x1400",
+    "payload_bytes": 9,
+    "log": "samples/gatt8.log",
+    "old_logs": [
+      "samples/gatt4.log",
+      "samples/gatt5.log",
+      "samples/gatt7.log"
+    ],
+    "log_lines": 1403,
+    "gatt8_unique_payloads": 75,
+    "old_unique_payloads": 22,
+    "unique_payloads_verified": 97,
+    "sample_date": "2026-12-24",
+    "offline_only": true,
+    "docs": [
+      "docs/protocol.md",
+      "docs/protocol.zh-CN.md",
+      "docs/reverse-engineering.md",
+      "docs/reverse-engineering.zh-CN.md"
+    ],
+    "note": "Observations and inferences are marked separately; all samples verify against the unified formula (97/97); confidence reflects key/frame attribution and semantics (not the checksum itself); colour-temperature direction and fan b5=00/05 semantics were confirmed on hardware on 2026-12-24"
+  },
+  "frame_format": {
+    "b0_b1": "0x8c 0x14 固定头",
+    "b2": "命令族 (00/02/03/04/05/0a/0c/21/22)",
+    "b3": "滚动计数 counter (mod 256)",
+    "b4": "0x01 固定",
+    "b5": "功能/状态/参数",
+    "b6_b7": "0x00 0x00 固定",
+    "b8": "统一校验字节：X=b2^b3^b5, b8=0x7f+nib(X)+0xb3+4*bit1(X)（97/97）"
+  },
+  "checksum_rules": {
+    "unified": "X = b2 ^ b3 ^ b5; nib(x)=16*(x>>4)-(x&15) (mod256); bit1(x)=(x>>1)&1; b8 = (nib(b0)+nib(b1)+nib(b4)+nib(b6)+nib(b7)+nib(X)+0xb3+4*bit1(X)) mod 256",
+    "fixed_header_simplified": "b0=8c,b1=14,b4=01,b6=b7=00 时：b8 = (0x7f + nib(X) + 0xb3 + 4*bit1(X)) mod 256",
+    "verified": "gatt4/5/7/8 去重后全部 97/97 payload 命中（旧22 + gatt8 75）；固定头化简式同样 97/97；可对任意 b3 counter 计算 b8",
+    "deprecated": "此前 b2 分家族拟合公式（g/oldF 组合）已作废，仅作历史说明；所有 (b2,b3,b5) 统一由 unified 公式计算",
+    "real_device_check": "实机验证（Mac 摄像头 YAVG）：8c1400170101000040(b3=0x17,b5=01,b8=0x40) 开灯成功；b8 XOR 0x55 后灯不动，确认灯端校验 b8；b3=0x15,b5=00 关灯成功"
+  },
+  "keys": {
+    "brightness_plus": {
+      "name_zh": "亮度+",
+      "short_press_frames": [
+        {
+          "b2": "0x02",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "首帧",
+          "checksum": "unified"
+        },
+        {
+          "b2": "0x0a",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "次帧/收尾",
+          "checksum": "unified"
+        }
+      ],
+      "long_press_frames": [
+        {
+          "b2": "0x02",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "长按首帧"
+        },
+        {
+          "b2": "0x02",
+          "b3_step": 1,
+          "b5": "0x01",
+          "role": "长按重复帧（次数可变）"
+        },
+        {
+          "b2": "0x0a",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "长按收尾帧"
+        }
+      ],
+      "b3_rule": "短按每下 2 帧、每帧 +1（每按键共 +2）；长按每帧 +1",
+      "b5_semantics": "b2=02: 00=短按/长按首帧, 01=长按重复；b2=0a: 00=收尾",
+      "examples": {
+        "short": [
+          "8c1402b101000000e3",
+          "8c140ab201000000da"
+        ],
+        "long": [
+          "8c14020a010000002a",
+          "8c14020b010100002a",
+          "8c140a0c0100000030"
+        ]
+      },
+      "evidence_confidence": "high",
+      "notes": "短按3下完整样本(b1..b6)；长按样本 b3=0a→0b→0c 一次；长按重复帧数与持续时长未系统采样",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c1402b101000000e3",
+          "first_t": 26.2,
+          "b2": "0x02",
+          "b3": "0xb1",
+          "b5": "0x00",
+          "b8": "0xe3",
+          "role": "short_f1",
+          "confidence": "high",
+          "note": "亮度+短按第1下首帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ab201000000da",
+          "first_t": 26.7,
+          "b2": "0x0a",
+          "b3": "0xb2",
+          "b5": "0x00",
+          "b8": "0xda",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "亮度+短按第1下次帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1402b301000000e1",
+          "first_t": 27.6,
+          "b2": "0x02",
+          "b3": "0xb3",
+          "b5": "0x00",
+          "b8": "0xe1",
+          "role": "short_f1",
+          "confidence": "high",
+          "note": "亮度+短按第2下首帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ab401000000d8",
+          "first_t": 28.0,
+          "b2": "0x0a",
+          "b3": "0xb4",
+          "b5": "0x00",
+          "b8": "0xd8",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "亮度+短按第2下次帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1402b501000000df",
+          "first_t": 29.8,
+          "b2": "0x02",
+          "b3": "0xb5",
+          "b5": "0x00",
+          "b8": "0xdf",
+          "role": "short_f1",
+          "confidence": "high",
+          "note": "亮度+短按第3下首帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ab601000000d6",
+          "first_t": 30.3,
+          "b2": "0x0a",
+          "b3": "0xb6",
+          "b5": "0x00",
+          "b8": "0xd6",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "亮度+短按第3下次帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c14020a010000002a",
+          "first_t": 901.2,
+          "b2": "0x02",
+          "b3": "0x0a",
+          "b5": "0x00",
+          "b8": "0x2a",
+          "role": "long_f1",
+          "confidence": "high",
+          "note": "亮度+长按首帧 b5=00",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c14020b010100002a",
+          "first_t": 901.9,
+          "b2": "0x02",
+          "b3": "0x0b",
+          "b5": "0x01",
+          "b8": "0x2a",
+          "role": "long_repeat",
+          "confidence": "high",
+          "note": "亮度+长按重复帧 b5=01",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140a0c0100000030",
+          "first_t": 905.5,
+          "b2": "0x0a",
+          "b3": "0x0c",
+          "b5": "0x00",
+          "b8": "0x30",
+          "role": "long_end",
+          "confidence": "high",
+          "note": "亮度+长按收尾帧 b2=0a b5=00",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Brightness +"
+    },
+    "brightness_minus": {
+      "name_zh": "亮度-",
+      "short_press_frames": [
+        {
+          "b2": "0x03",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "首帧",
+          "checksum": "unified"
+        },
+        {
+          "b2": "0x0a",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "次帧/收尾",
+          "checksum": "unified"
+        }
+      ],
+      "long_press_frames": [],
+      "b3_rule": "每按键 2 帧、每帧 +1；74-78s 只抓到次帧(差2)推断首帧漏抓；878-879s 补测确认 08(03)+09(0a)",
+      "b5_semantics": "b2=03: 00；b2=0a: 00",
+      "examples": {
+        "short": [
+          "8c140308010000002b",
+          "8c140a090100000033"
+        ],
+        "short_only_second_frames": [
+          "8c140ab801000000e4",
+          "8c140aba01000000e2",
+          "8c140abc01000000e0"
+        ]
+      },
+      "evidence_confidence": "high（帧序与归属；统一校验97/97）",
+      "notes": "长按未测；统一校验公式支持任意 counter",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c140ab801000000e4",
+          "first_t": 74.8,
+          "b2": "0x0a",
+          "b3": "0xb8",
+          "b5": "0x00",
+          "b8": "0xe4",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "亮度-短按第1下次帧；首帧b2=03 b3=b7漏抓",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140aba01000000e2",
+          "first_t": 76.6,
+          "b2": "0x0a",
+          "b3": "0xba",
+          "b5": "0x00",
+          "b8": "0xe2",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "亮度-短按第2下次帧；首帧b3=b9漏抓",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140abc01000000e0",
+          "first_t": 78.0,
+          "b2": "0x0a",
+          "b3": "0xbc",
+          "b5": "0x00",
+          "b8": "0xe0",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "亮度-短按第3下次帧；首帧b3=bb漏抓",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140308010000002b",
+          "first_t": 878.7,
+          "b2": "0x03",
+          "b3": "0x08",
+          "b5": "0x00",
+          "b8": "0x2b",
+          "role": "short_f1",
+          "confidence": "high",
+          "note": "亮度-补测首帧 b2=03",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140a090100000033",
+          "first_t": 879.2,
+          "b2": "0x0a",
+          "b3": "0x09",
+          "b5": "0x00",
+          "b8": "0x33",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "亮度-补测次帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Brightness -"
+    },
+    "color_temp_plus": {
+      "name_zh": "色温+",
+      "short_press_frames": [
+        {
+          "b2": "0x04",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "首帧",
+          "checksum": "unified"
+        },
+        {
+          "b2": "0x0a",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "次帧/收尾",
+          "checksum": "unified"
+        }
+      ],
+      "long_press_frames": [
+        {
+          "b2": "0x04",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "长按首帧"
+        },
+        {
+          "b2": "0x04",
+          "b3_step": 1,
+          "b5": "0x01",
+          "role": "长按重复帧"
+        },
+        {
+          "b2": "0x0a",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "长按收尾帧"
+        }
+      ],
+      "b3_rule": "短按每下 2 帧、每帧 +1（部分首/次帧漏抓，b3 差 2 可识别）；长按每帧 +1",
+      "b5_semantics": "b2=04: 00=短按/首帧, 01=长按重复；b2=0a: 00=收尾；方向：提高色温/冷白（2026-12-24 实机确认，自然语言“冷一点/冷白”）",
+      "examples": {
+        "short": [
+          "8c1404d70100000003",
+          "8c140ad80100000004"
+        ],
+        "short_331": [
+          "8c1404cb01000000e7",
+          "8c140acc01000000f0"
+        ],
+        "long": [
+          "8c14040f010000002b",
+          "8c140410010100003d",
+          "8c140a11010000003b"
+        ]
+      },
+      "evidence_confidence": "high（帧序与归属；统一校验97/97）",
+      "notes": "色温+ = 提高色温/冷白（2026-12-24 实机确认；自然语言“冷一点”）；统一校验公式命中97/97，支持任意 counter；旧'色温+需额外+0x10'属旧分家族拟合偏差（实际 X=b2^b3^b5）；331-334s 用户描述 ce(04)/cf(04) 有误，日志 ce 为 0a、cf 为 04",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c1404cb01000000e7",
+          "first_t": 331.9,
+          "b2": "0x04",
+          "b3": "0xcb",
+          "b5": "0x00",
+          "b8": "0xe7",
+          "role": "short_f1",
+          "confidence": "high",
+          "note": "色温+短按第1下首帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140acc01000000f0",
+          "first_t": 332.2,
+          "b2": "0x0a",
+          "b3": "0xcc",
+          "b5": "0x00",
+          "b8": "0xf0",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "色温+短按第1下次帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ace01000000ee",
+          "first_t": 333.6,
+          "b2": "0x0a",
+          "b3": "0xce",
+          "b5": "0x00",
+          "b8": "0xee",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "色温+短按第2下次帧；首帧cd(04)漏抓（用户描述ce为04与日志矛盾）",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1404cf01000000eb",
+          "first_t": 334.5,
+          "b2": "0x04",
+          "b3": "0xcf",
+          "b5": "0x00",
+          "b8": "0xeb",
+          "role": "short_f1",
+          "confidence": "high",
+          "note": "色温+短按第3下首帧；次帧d0(0a)漏抓",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ad201000000fa",
+          "first_t": 373.5,
+          "b2": "0x0a",
+          "b3": "0xd2",
+          "b5": "0x00",
+          "b8": "0xfa",
+          "role": "short_f2",
+          "confidence": "medium",
+          "note": "331-384s色温+重采样段次帧；首帧d1(04)漏抓",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ad401000000f8",
+          "first_t": 374.8,
+          "b2": "0x0a",
+          "b3": "0xd4",
+          "b5": "0x00",
+          "b8": "0xf8",
+          "role": "short_f2",
+          "confidence": "medium",
+          "note": "331-384s色温+重采样段次帧；首帧d3(04)漏抓",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ad601000000f6",
+          "first_t": 376.2,
+          "b2": "0x0a",
+          "b3": "0xd6",
+          "b5": "0x00",
+          "b8": "0xf6",
+          "role": "short_f2",
+          "confidence": "medium",
+          "note": "331-384s色温+重采样段次帧；首帧d5(04)漏抓",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1404d70100000003",
+          "first_t": 384.3,
+          "b2": "0x04",
+          "b3": "0xd7",
+          "b5": "0x00",
+          "b8": "0x03",
+          "role": "short_f1",
+          "confidence": "high",
+          "note": "色温+短按首帧（成对验证d7+d8）",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ad80100000004",
+          "first_t": 384.7,
+          "b2": "0x0a",
+          "b3": "0xd8",
+          "b5": "0x00",
+          "b8": "0x04",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "色温+短按次帧（成对验证d7+d8）",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c14040f010000002b",
+          "first_t": 956.8,
+          "b2": "0x04",
+          "b3": "0x0f",
+          "b5": "0x00",
+          "b8": "0x2b",
+          "role": "long_f1",
+          "confidence": "high",
+          "note": "色温+长按首帧 b5=00",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140410010100003d",
+          "first_t": 957.0,
+          "b2": "0x04",
+          "b3": "0x10",
+          "b5": "0x01",
+          "b8": "0x3d",
+          "role": "long_repeat",
+          "confidence": "high",
+          "note": "色温+长按重复帧 b5=01",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140a11010000003b",
+          "first_t": 960.4,
+          "b2": "0x0a",
+          "b3": "0x11",
+          "b5": "0x00",
+          "b8": "0x3b",
+          "role": "long_end",
+          "confidence": "high",
+          "note": "色温+长按收尾帧 b2=0a b5=00",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Colour temperature + (cooler / colder white)"
+    },
+    "color_temp_minus": {
+      "name_zh": "色温-",
+      "short_press_frames": [
+        {
+          "b2": "0x05",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "首帧",
+          "checksum": "unified"
+        },
+        {
+          "b2": "0x0a",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "次帧/收尾",
+          "checksum": "unified"
+        }
+      ],
+      "long_press_frames": [],
+      "b3_rule": "短按每下 2 帧、每帧 +1；3 对完整样本 d9..de",
+      "b5_semantics": "b2=05: 00；b2=0a: 00；方向：降低色温/暖（2026-12-24 实机确认，自然语言“暖一点/调暖”）",
+      "examples": {
+        "short": [
+          "8c1405d901000000f6",
+          "8c140ada0100000002"
+        ]
+      },
+      "evidence_confidence": "high（帧序与归属；统一校验97/97）",
+      "notes": "色温- = 降低色温/暖（2026-12-24 实机确认；自然语言“暖一点”）；长按未测；统一校验公式支持任意 counter",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c1405d901000000f6",
+          "first_t": 442.8,
+          "b2": "0x05",
+          "b3": "0xd9",
+          "b5": "0x00",
+          "b8": "0xf6",
+          "role": "short_f1",
+          "confidence": "high",
+          "note": "色温-短按第1下首帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ada0100000002",
+          "first_t": 443.0,
+          "b2": "0x0a",
+          "b3": "0xda",
+          "b5": "0x00",
+          "b8": "0x02",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "色温-短按第1下次帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1405db01000000f8",
+          "first_t": 444.8,
+          "b2": "0x05",
+          "b3": "0xdb",
+          "b5": "0x00",
+          "b8": "0xf8",
+          "role": "short_f1",
+          "confidence": "high",
+          "note": "色温-短按第2下首帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140adc0100000000",
+          "first_t": 444.8,
+          "b2": "0x0a",
+          "b3": "0xdc",
+          "b5": "0x00",
+          "b8": "0x00",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "色温-短按第2下次帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1405dd01000000fa",
+          "first_t": 447.3,
+          "b2": "0x05",
+          "b3": "0xdd",
+          "b5": "0x00",
+          "b8": "0xfa",
+          "role": "short_f1",
+          "confidence": "high",
+          "note": "色温-短按第3下首帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ade01000000fe",
+          "first_t": 447.4,
+          "b2": "0x0a",
+          "b3": "0xde",
+          "b5": "0x00",
+          "b8": "0xfe",
+          "role": "short_f2",
+          "confidence": "high",
+          "note": "色温-短按第3下次帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Colour temperature - (warmer)"
+    },
+    "mode": {
+      "name_zh": "模式",
+      "short_press_frames": [
+        {
+          "b2": "0x0c",
+          "b3_step": 1,
+          "b5": "0x02 | 0x00 | 0x01",
+          "role": "单帧（模式值）"
+        }
+      ],
+      "long_press_frames": [],
+      "b3_rule": "每次按键单帧、b3 +1（df→e0→e1）",
+      "b5_semantics": "b5=02/00/01 对应模式档位（用户称冷/中/暖三色；按按键顺序标注，映射置信中）",
+      "examples": {
+        "three_presses": [
+          "8c140cdf0102000001",
+          "8c140ce00100000006",
+          "8c140ce10101000006"
+        ]
+      },
+      "evidence_confidence": "high（帧/计数）/ medium（冷中暖对应）",
+      "notes": "统一校验公式支持任意 counter；b5 与冷/中/暖对应按按键顺序标注（置信中）",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c140cdf0102000001",
+          "first_t": 494.8,
+          "b2": "0x0c",
+          "b3": "0xdf",
+          "b5": "0x02",
+          "b8": "0x01",
+          "role": "press",
+          "confidence": "high",
+          "note": "模式键第1下 b5=02",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ce00100000006",
+          "first_t": 496.6,
+          "b2": "0x0c",
+          "b3": "0xe0",
+          "b5": "0x00",
+          "b8": "0x06",
+          "role": "press",
+          "confidence": "high",
+          "note": "模式键第2下 b5=00",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ce10101000006",
+          "first_t": 498.2,
+          "b2": "0x0c",
+          "b3": "0xe1",
+          "b5": "0x01",
+          "b8": "0x06",
+          "role": "press",
+          "confidence": "high",
+          "note": "模式键第3下 b5=01",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Mode (cold / neutral / warm)"
+    },
+    "fan_toggle": {
+      "name_zh": "风扇开关",
+      "short_press_frames": [
+        {
+          "b2": "0x21",
+          "b3_step": 1,
+          "b5": "0x00 开 | 0x05 关",
+          "role": "单帧（状态）"
+        }
+      ],
+      "long_press_frames": [],
+      "b3_rule": "每次按键单帧、b3 +1",
+      "b5_semantics": "b5=00 开 / b5=05 关（2026-12-24 实机确认：语音式演练开风扇 b5=00 + HA fan.turn_on/off 摄像头双向确认）；采样阶段 802.8s 记录为旧口述误差/切换键推测，已解决；编码器仍要求显式 b5 或 state",
+      "examples": {
+        "seq_531s": [
+          "8c1421e201000000f3",
+          "8c1421e301050000ef",
+          "8c1421e401000000ed",
+          "8c1421e501050000f1"
+        ],
+        "seq_668s": [
+          "8c1421eb01000000ec",
+          "8c1421ef01050000eb"
+        ],
+        "verified_20261224": [
+          "8c1421180100000059"
+        ],
+        "conflict_802s": [
+          "8c1421fd01000000f6"
+        ]
+      },
+      "evidence_confidence": "high（帧字段）/ high（开关语义，2026-12-24 实机确认）",
+      "notes": "统一校验公式支持任意 counter；风扇 b5=00=开、05=关；802.8s 历史冲突保留为旧口述误差",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c1421e201000000f3",
+          "first_t": 531.0,
+          "b2": "0x21",
+          "b3": "0xe2",
+          "b5": "0x00",
+          "b8": "0xf3",
+          "role": "press",
+          "confidence": "high",
+          "note": "风扇键第1下 b5=00",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421e301050000ef",
+          "first_t": 532.6,
+          "b2": "0x21",
+          "b3": "0xe3",
+          "b5": "0x05",
+          "b8": "0xef",
+          "role": "press",
+          "confidence": "high",
+          "note": "风扇键第2下 b5=05",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421e401000000ed",
+          "first_t": 534.3,
+          "b2": "0x21",
+          "b3": "0xe4",
+          "b5": "0x00",
+          "b8": "0xed",
+          "role": "press",
+          "confidence": "high",
+          "note": "风扇键第3下 b5=00",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421e501050000f1",
+          "first_t": 542.4,
+          "b2": "0x21",
+          "b3": "0xe5",
+          "b5": "0x05",
+          "b8": "0xf1",
+          "role": "press",
+          "confidence": "high",
+          "note": "风扇键第4下 b5=05；用户称此下关掉风扇",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421ea01050000e8",
+          "first_t": 614.9,
+          "b2": "0x21",
+          "b3": "0xea",
+          "b5": "0x05",
+          "b8": "0xe8",
+          "role": "press",
+          "confidence": "medium",
+          "note": "b5=05风扇键；用户顺序未明确此下，推断为第602-614段关风扇",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421eb01000000ec",
+          "first_t": 668.3,
+          "b2": "0x21",
+          "b3": "0xeb",
+          "b5": "0x00",
+          "b8": "0xec",
+          "role": "press",
+          "confidence": "high",
+          "note": "668-678s序列第1下：开风扇 b5=00",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421ef01050000eb",
+          "first_t": 678.1,
+          "b2": "0x21",
+          "b3": "0xef",
+          "b5": "0x05",
+          "b8": "0xeb",
+          "role": "press",
+          "confidence": "high",
+          "note": "668-678s序列第5下：关风扇 b5=05",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421fd01000000f6",
+          "first_t": 802.8,
+          "b2": "0x21",
+          "b3": "0xfd",
+          "b5": "0x00",
+          "b8": "0xf6",
+          "role": "press",
+          "confidence": "medium",
+          "note": "用户称先按风扇关得到 b5=00；采样阶段记为与b5=05=关冲突，2026-12-24实机确认00=开/05=关后归为旧口述误差/切换键推测",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Fan on / off"
+    },
+    "fan_speed_plus": {
+      "name_zh": "风速+/风量档位+",
+      "short_press_frames": [
+        {
+          "b2": "0x21",
+          "b3_step": 1,
+          "b5": "0x07",
+          "role": "单帧/每下"
+        }
+      ],
+      "long_press_frames": [
+        {
+          "b2": "0x21",
+          "b3_step": 1,
+          "b5": "0x07",
+          "role": "长按：重复 b5=07 帧（观测间隔约2.7s，无 b5=01/0a 收尾）"
+        }
+      ],
+      "b3_rule": "每次按键单帧、b3 +1；长按重复帧也 +1",
+      "b5_semantics": "b5=07 = 风速+/风量+（用户此前误把该键当色温）",
+      "examples": {
+        "short_5presses": [
+          "8c1421be01070000ba",
+          "8c1421bf01070000b9",
+          "8c1421c00107000010",
+          "8c1421c1010700000f",
+          "8c1421c2010700000e"
+        ],
+        "long": [
+          "8c142112010700005e",
+          "8c142113010700005d"
+        ]
+      },
+      "evidence_confidence": "high（帧序与归属；统一校验97/97）",
+      "notes": "统一校验公式 b8=0x7f+nib(X)+0xb3+4*bit1(X), X=b2^b3^b5，支持任意 counter；602/605s e7→e9 差2 推断漏 e8",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c1421be01070000ba",
+          "first_t": 123.6,
+          "b2": "0x21",
+          "b3": "0xbe",
+          "b5": "0x07",
+          "b8": "0xba",
+          "role": "press",
+          "confidence": "high",
+          "note": "风量档位/风速+（用户误当色温）第1下",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421bf01070000b9",
+          "first_t": 125.4,
+          "b2": "0x21",
+          "b3": "0xbf",
+          "b5": "0x07",
+          "b8": "0xb9",
+          "role": "press",
+          "confidence": "high",
+          "note": "风量档位/风速+第2下",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421c00107000010",
+          "first_t": 179.5,
+          "b2": "0x21",
+          "b3": "0xc0",
+          "b5": "0x07",
+          "b8": "0x10",
+          "role": "press",
+          "confidence": "high",
+          "note": "风量档位/风速+第3下",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421c1010700000f",
+          "first_t": 182.8,
+          "b2": "0x21",
+          "b3": "0xc1",
+          "b5": "0x07",
+          "b8": "0x0f",
+          "role": "press",
+          "confidence": "high",
+          "note": "风量档位/风速+第4下",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421c2010700000e",
+          "first_t": 184.0,
+          "b2": "0x21",
+          "b3": "0xc2",
+          "b5": "0x07",
+          "b8": "0x0e",
+          "role": "press",
+          "confidence": "high",
+          "note": "风量档位/风速+第5下",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421e701070000f1",
+          "first_t": 602.3,
+          "b2": "0x21",
+          "b3": "0xe7",
+          "b5": "0x07",
+          "b8": "0xf1",
+          "role": "press",
+          "confidence": "high",
+          "note": "风速+（e6漏抓）",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421e901070000e7",
+          "first_t": 605.0,
+          "b2": "0x21",
+          "b3": "0xe9",
+          "b5": "0x07",
+          "b8": "0xe7",
+          "role": "press",
+          "confidence": "medium",
+          "note": "风速+（用户称中间漏e6/e8；e7→e9差2）",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421ec01070000ec",
+          "first_t": 671.2,
+          "b2": "0x21",
+          "b3": "0xec",
+          "b5": "0x07",
+          "b8": "0xec",
+          "role": "press",
+          "confidence": "high",
+          "note": "668-678s序列：风速+第1下",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421ed01070000eb",
+          "first_t": 674.5,
+          "b2": "0x21",
+          "b3": "0xed",
+          "b5": "0x07",
+          "b8": "0xeb",
+          "role": "press",
+          "confidence": "high",
+          "note": "668-678s序列：风速+第2下",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421ee01070000ea",
+          "first_t": 676.1,
+          "b2": "0x21",
+          "b3": "0xee",
+          "b5": "0x07",
+          "b8": "0xea",
+          "role": "press",
+          "confidence": "high",
+          "note": "668-678s序列：风速+第3下",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c14210d010700004b",
+          "first_t": 928.8,
+          "b2": "0x21",
+          "b3": "0x0d",
+          "b5": "0x07",
+          "b8": "0x4b",
+          "role": "press",
+          "confidence": "high",
+          "note": "风速+误按短按",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c142112010700005e",
+          "first_t": 986.1,
+          "b2": "0x21",
+          "b3": "0x12",
+          "b5": "0x07",
+          "b8": "0x5e",
+          "role": "long_repeat",
+          "confidence": "high",
+          "note": "风速+长按重复帧1 b5=07（约2.7s间隔）",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c142113010700005d",
+          "first_t": 988.8,
+          "b2": "0x21",
+          "b3": "0x13",
+          "b5": "0x07",
+          "b8": "0x5d",
+          "role": "long_repeat",
+          "confidence": "high",
+          "note": "风速+长按重复帧2 b5=07",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Fan speed +"
+    },
+    "fan_speed_minus": {
+      "name_zh": "风速-/风量档位-",
+      "short_press_frames": [
+        {
+          "b2": "0x21",
+          "b3_step": 1,
+          "b5": "0x06",
+          "role": "单帧/每下"
+        }
+      ],
+      "long_press_frames": [],
+      "b3_rule": "每次按键单帧、b3 +1（f0→f1→f2）",
+      "b5_semantics": "b5=06 = 风速-/风量-",
+      "examples": {
+        "short_3presses": [
+          "8c1421f001060000ff",
+          "8c1421f10106000000",
+          "8c1421f201060000fd"
+        ]
+      },
+      "evidence_confidence": "high（帧序与归属；统一校验97/97）/ medium（与216s b5=06 语义关联）",
+      "notes": "统一校验公式支持任意 counter；216s c4(b5=06) 与 f0..f2 同 b5，推断同键",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c1421c40106000013",
+          "first_t": 216.2,
+          "b2": "0x21",
+          "b3": "0xc4",
+          "b5": "0x06",
+          "b8": "0x13",
+          "role": "press",
+          "confidence": "medium",
+          "note": "风量/风速键 b5=06；b3 c2→c4 中间缺c3；与f0/f1/f2 b5=06一致，判定风速-",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421f001060000ff",
+          "first_t": 705.4,
+          "b2": "0x21",
+          "b3": "0xf0",
+          "b5": "0x06",
+          "b8": "0xff",
+          "role": "press",
+          "confidence": "high",
+          "note": "风速-第1下 b5=06",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421f10106000000",
+          "first_t": 707.2,
+          "b2": "0x21",
+          "b3": "0xf1",
+          "b5": "0x06",
+          "b8": "0x00",
+          "role": "press",
+          "confidence": "high",
+          "note": "风速-第2下",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421f201060000fd",
+          "first_t": 708.5,
+          "b2": "0x21",
+          "b3": "0xf2",
+          "b5": "0x06",
+          "b8": "0xfd",
+          "role": "press",
+          "confidence": "high",
+          "note": "风速-第3下",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Fan speed -"
+    },
+    "natural_wind": {
+      "name_zh": "自然风",
+      "short_press_frames": [
+        {
+          "b2": "0x21",
+          "b3_step": 1,
+          "b5": "0x04",
+          "role": "单帧（f3漏抓）"
+        }
+      ],
+      "long_press_frames": [],
+      "b3_rule": "每次按键单帧、b3 +1（f4→f5）",
+      "b5_semantics": "b5=04 = 自然风；是否切换/多档未测",
+      "examples": {
+        "presses": [
+          "8c1421f40104000001",
+          "8c1421f50104000002"
+        ]
+      },
+      "evidence_confidence": "medium（帧序确认；开关/多档语义未测）",
+      "notes": "仅观测 2 帧；统一校验公式支持任意 counter；自然风是否切换/多档未测",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c1421f40104000001",
+          "first_t": 727.2,
+          "b2": "0x21",
+          "b3": "0xf4",
+          "b5": "0x04",
+          "b8": "0x01",
+          "role": "press",
+          "confidence": "medium",
+          "note": "自然风；f3漏抓（用户称3下）",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421f50104000002",
+          "first_t": 729.0,
+          "b2": "0x21",
+          "b3": "0xf5",
+          "b5": "0x04",
+          "b8": "0x02",
+          "role": "press",
+          "confidence": "medium",
+          "note": "自然风",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Natural wind"
+    },
+    "reverse": {
+      "name_zh": "反转",
+      "short_press_frames": [
+        {
+          "b2": "0x21",
+          "b3_step": 1,
+          "b5": "0x84",
+          "role": "单帧"
+        }
+      ],
+      "long_press_frames": [],
+      "b3_rule": "每次按键单帧、b3 +1（f6→f7）",
+      "b5_semantics": "b5=84（bit7 置位）= 反转",
+      "examples": {
+        "presses": [
+          "8c1421f60184000083",
+          "8c1421f70184000084"
+        ]
+      },
+      "evidence_confidence": "medium（帧序确认；切换语义未测）",
+      "notes": "仅观测 2 帧；统一校验公式支持任意 counter；反转是否切换未测",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c1421f60184000083",
+          "first_t": 752.5,
+          "b2": "0x21",
+          "b3": "0xf6",
+          "b5": "0x84",
+          "b8": "0x83",
+          "role": "press",
+          "confidence": "medium",
+          "note": "反转 b5=84 第1帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1421f70184000084",
+          "first_t": 755.2,
+          "b2": "0x21",
+          "b3": "0xf7",
+          "b5": "0x84",
+          "b8": "0x84",
+          "role": "press",
+          "confidence": "medium",
+          "note": "反转 b5=84 第2帧",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Reverse"
+    },
+    "timer": {
+      "name_zh": "定时",
+      "short_press_frames": [
+        {
+          "b2": "0x22",
+          "b3_step": 1,
+          "b5": "0x02=1H, 0x03=2H, 0x04=4H, 0x08=8H, 0x00=取消",
+          "role": "单帧"
+        }
+      ],
+      "long_press_frames": [],
+      "b3_rule": "每次按键单帧、b3 +1（f8..fc 连续5档）",
+      "b5_semantics": "02=1H, 03=2H, 04=4H, 08=8H, 00=取消（用户报告）",
+      "examples": {
+        "five_presses": [
+          "8c1422f801020000fa",
+          "8c1422f901030000fa",
+          "8c1422fa01040000f6",
+          "8c1422fb0108000001",
+          "8c1422fc01000000f8"
+        ]
+      },
+      "evidence_confidence": "high（映射来自用户报告；帧序完整；统一校验97/97）",
+      "notes": "统一校验公式支持任意 counter；b5 映射 02/03/04/08/00 = 1H/2H/4H/8H/取消",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c1422f801020000fa",
+          "first_t": 770.6,
+          "b2": "0x22",
+          "b3": "0xf8",
+          "b5": "0x02",
+          "b8": "0xfa",
+          "role": "1h",
+          "confidence": "high",
+          "note": "定时5下#1 b5=02 → 1H（用户报告）",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1422f901030000fa",
+          "first_t": 773.0,
+          "b2": "0x22",
+          "b3": "0xf9",
+          "b5": "0x03",
+          "b8": "0xfa",
+          "role": "2h",
+          "confidence": "high",
+          "note": "定时5下#2 b5=03 → 2H（用户报告）",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1422fa01040000f6",
+          "first_t": 775.1,
+          "b2": "0x22",
+          "b3": "0xfa",
+          "b5": "0x04",
+          "b8": "0xf6",
+          "role": "4h",
+          "confidence": "high",
+          "note": "定时5下#3 b5=04 → 4H（用户报告）",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1422fb0108000001",
+          "first_t": 778.2,
+          "b2": "0x22",
+          "b3": "0xfb",
+          "b5": "0x08",
+          "b8": "0x01",
+          "role": "8h",
+          "confidence": "high",
+          "note": "定时5下#4 b5=08 → 8H（用户报告）",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1422fc01000000f8",
+          "first_t": 785.2,
+          "b2": "0x22",
+          "b3": "0xfc",
+          "b5": "0x00",
+          "b8": "0xf8",
+          "role": "cancel",
+          "confidence": "high",
+          "note": "定时5下#5 b5=00 → 取消（用户报告）",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Timer"
+    },
+    "light_toggle": {
+      "name_zh": "灯开关",
+      "short_press_frames": [
+        {
+          "b2": "0x00",
+          "b3_step": 2,
+          "b5": "0x01=开 / 0x00=关",
+          "role": "单帧/每次按键"
+        }
+      ],
+      "long_press_frames": [],
+      "b3_rule": "每按键 b3 +2（mod 256）：ff→01→03，跳过00为漏抓；旧样本 b3 88..b0 均为偶数步进 +2",
+      "b5_semantics": "b5=01=开，b5=00=关（与旧样本开/关交替一致）",
+      "examples": {
+        "three_frames": [
+          "8c1400ff0100000017",
+          "8c1400010101000032",
+          "8c1400030100000033"
+        ]
+      },
+      "evidence_confidence": "high（帧/步进+2；统一校验含旧样本 b2=00 共20条全命中）",
+      "notes": "统一校验公式对 gatt8 与 gatt4/5/7 旧样本（b3 偶数序列）全部命中；每按键 b3 +2（mod256）",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c1400ff0100000017",
+          "first_t": 812.6,
+          "b2": "0x00",
+          "b3": "0xff",
+          "b5": "0x00",
+          "b8": "0x17",
+          "role": "off",
+          "confidence": "high",
+          "note": "灯开关第1帧 b5=00 b3=ff",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1400010101000032",
+          "first_t": 814.5,
+          "b2": "0x00",
+          "b3": "0x01",
+          "b5": "0x01",
+          "b8": "0x32",
+          "role": "on",
+          "confidence": "high",
+          "note": "灯开关第2帧 b5=01 b3=01（ff→01 +2 回绕）",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c1400030100000033",
+          "first_t": 816.3,
+          "b2": "0x00",
+          "b3": "0x03",
+          "b5": "0x00",
+          "b8": "0x33",
+          "role": "off",
+          "confidence": "high",
+          "note": "灯开关第3帧 b5=00 b3=03",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Light on / off"
+    },
+    "wifi_pair": {
+      "name_zh": "配网键",
+      "short_press_frames": [],
+      "long_press_frames": [],
+      "b3_rule": "短按2下无任何广播帧（b3 停在 0x03）；b3 是否内部递增未知",
+      "b5_semantics": "N/A",
+      "examples": {
+        "short_press_2x": []
+      },
+      "evidence_confidence": "medium（短按无帧来自用户观察）/ 长按未测",
+      "notes": "短按无帧、不做 b8 编码；长按会进入配网状态，约定不测",
+      "checksum_rule": "unified",
+      "samples": [],
+      "name_en": "Wi-Fi pairing (no 0x1400 frame observed)"
+    },
+    "unknown_adjust": {
+      "name_zh": "未知调节（244-247s）",
+      "short_press_frames": [
+        {
+          "b2": "0x0a",
+          "b3_step": 1,
+          "b5": "0x00",
+          "role": "仅抓到 b2=0a 单帧"
+        }
+      ],
+      "long_press_frames": [],
+      "b3_rule": "b3 c6→c8→ca 步进 +2",
+      "b5_semantics": "b2=0a b5=00（调节收尾帧）；对应按什么键用户未说明，可能为亮度+/色温+首帧漏抓或单发 0a 的动作",
+      "examples": {
+        "frames": [
+          "8c140ac601000000e6",
+          "8c140ac801000000f4",
+          "8c140aca01000000f2"
+        ]
+      },
+      "evidence_confidence": "low（帧可由统一公式校验；按键归属未说明）",
+      "notes": "未标注按键顺序的一段；帧字段 b2=0a b5=00 可由统一校验公式校验，但对应按键动作置信低",
+      "checksum_rule": "unified",
+      "samples": [
+        {
+          "hex": "8c140ac601000000e6",
+          "first_t": 244.8,
+          "b2": "0x0a",
+          "b3": "0xc6",
+          "b5": "0x00",
+          "b8": "0xe6",
+          "role": "unknown",
+          "confidence": "low",
+          "note": "b2=0a b5=00 单帧；用户按键顺序未说明244-247s该键",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140ac801000000f4",
+          "first_t": 246.6,
+          "b2": "0x0a",
+          "b3": "0xc8",
+          "b5": "0x00",
+          "b8": "0xf4",
+          "role": "unknown",
+          "confidence": "low",
+          "note": "b2=0a b5=00 单帧；用户按键顺序未说明244-247s该键",
+          "checksum": "unified",
+          "checksum_ok": true
+        },
+        {
+          "hex": "8c140aca01000000f2",
+          "first_t": 247.5,
+          "b2": "0x0a",
+          "b3": "0xca",
+          "b5": "0x00",
+          "b8": "0xf2",
+          "role": "unknown",
+          "confidence": "low",
+          "note": "b2=0a b5=00 单帧；用户按键顺序未说明244-247s该键",
+          "checksum": "unified",
+          "checksum_ok": true
+        }
+      ],
+      "name_en": "Unknown adjust (244-247s)"
+    }
+  }
+}
